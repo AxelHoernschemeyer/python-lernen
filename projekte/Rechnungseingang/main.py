@@ -54,5 +54,5 @@ for pdf_file in INBOX.glob("*.pdf"):
     db.speichere_rechnung(kreditor_id, tarif_id, filename, details, PWD)
 
     # 6. Verschieben der Datei in das Archivverzeichnis
-    shutil.move(pdf_file, ARCHIVE / filename)
+    # shutil.move(pdf_file, ARCHIVE / filename)
     print(f"📦 {filename} wurde erfolgreich ins Archiv verschoben.\n")

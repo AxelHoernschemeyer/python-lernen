@@ -44,5 +44,5 @@ def monat_jahr_zu_zeitraum(monat_jahr_text):
         # letzten Tag des Monats.
         von_datum = monat_jahr_zu_datum(monat_jahr_text)
         bis_datum = monat_jahr_zu_datum(monat_jahr_text, anzahl_tage)
-        return f"{von_datum}.{bis_datum}.{jahr}"
+        return von_datum, bis_datum
     return None

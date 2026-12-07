@@ -82,6 +82,10 @@ def speichere_rechnung(kreditor_id, tarif_id, file_name, details, pwd):
     """ Rechnung in der Datenbank speichern."""
     db_password = pwd
 
+    # 1. Variablen vorab einstellen.
+    verbindung = None
+    cursor = None
+
     try:
         verbindung = oracledb.connect(
             user=config.DB_USER,
@@ -89,26 +93,44 @@ def speichere_rechnung(kreditor_id, tarif_id, file_name, details, pwd):
             dsn=config.DSN
             )
         cursor = verbindung.cursor()
-        # Betrag und Steuer in Zahlen umwandeln (Komma durch Punkt ersetzen)
+
+        # 1. Erst prüfen, ob VonDatum und BisDatum bereits einzeln im Dictionary
+        # liegen (z.B. bei Vodafone-Rechnungen)
+        von_datum = details.get("VonDatum", "")
+        bis_datum = details.get("BisDatum", "")
+
+        # 2. Falls nicht, zerlegen wir das Feld "Zeitraum"
+        # (z.B. bei Drillisch: "01.09. - 30.09.2026")
+        if not von_datum and "Zeitraum" in details:
+            zeitraum_str = details.get("Zeitraum", "")
+            if "-" in zeitraum_str:
+                von_teil, bis_teil = zeitraum_str.split("-")
+                bis_datum = bis_teil.strip()  # z.B. "30.09.2026"
+                von_teil = von_teil.strip()  # z.B. "01.09.2026"
+
+                # Jahr aus dem Enddatum ("30.09.2026") holen -> "2026".
+                jahr = bis_datum.split(".")[-1]
+
+                # Wir prüfen mit len(von_teil.split(".")) , wie viele Teile
+                # durch Punkte getrennt sind:
+                # "01.09." -> 2 Teile (Tag und Monat) -> Jahr fehlt, anhängen!
+                # "01.09.2026" -> 3 Teile (Tag + Monat + Jahr) -> Jahr ist schon da!
+                if len(von_teil.split(".")) == 2:
+                    von_datum = f"{von_teil}.{jahr}"
+                else:
+                    von_datum = von_teil
+
+        # 3. Beträge und Steuersätze sauber in Zahlen (float) umwandeln
         ust_satz = float(details.get("USt-Satz", "0").replace(",", "."))
-        zeitraum_str = details.get("Zeitraum", "")  # z. B. "01.09.-30.09.2026"
+        # Nettobetrag holen (sucht erst nach "NettoRGbetrag", sonst nach "Rechnungsbetrag"):
+        betrag_netto_str = details.get("NettoRGbetrag", details.get("Rechnungsbetrag", "0"))
+        betrag_netto = float(betrag_netto_str.replace(",", "."))
 
-        von_datum = None
-        bis_datum = None
+        # USt-Betrag in Zahl umwandeln (wichtig für die Oracle Number-Spalte!):
+        ust_betrag = float(details.get("USt-Betrag", "0").replace(",", "."))
 
-        if "-" in zeitraum_str:
-            von_teil, bis_datum = zeitraum_str.split("-")
-            von_teil = von_teil.strip()   # "01.09."
-            bis_datum = bis_datum.strip() # "30.09.2026"
-
-            # Jahr aus dem Enddatum ("30.09.2026") herausholen ("2026")
-            jahr = bis_datum.split(".")[-1]
-
-            # Falls beim Startdatum das Jahr fehlt (z. B. "01.09."), fügen wir das Jahr an:
-            if von_teil.endswith("."):
-                von_datum = f"{von_teil}{jahr}"       # "01.09.2026"
-            else:
-                von_datum = f"{von_teil}.{jahr}"
+        # Bruttobetrag berechnen:
+        betrag_brutto = betrag_netto + (betrag_netto * ust_satz / 100)
 
         # Datenreihenfolge, wie sie in den Details stehen:
         #   0: Kunden-Nr.,
@@ -126,6 +148,7 @@ def speichere_rechnung(kreditor_id, tarif_id, file_name, details, pwd):
             INSERT INTO RECHNUNGS_KOPF (KREDITOR_ID, KUNDEN_NUMMER, RG_DATUM, RUFNUMMER, TARIF_ID, RG_NUMMER, UST_SATZ, RG_ZEITRAUM_VON, RG_ZEITRAUM_BIS, DATEINAME_IMP, BETRAG_NETTO,BETRAG_BRUTTO,UST_BETRAG,KUNDENNAME)
             VALUES (:1, :2, TO_DATE(:3, 'DD.MM.YYYY'), :4, :5, :6, :7, TO_DATE(:8, 'DD.MM.YYYY'), TO_DATE(:9, 'DD.MM.YYYY'), :10, :11, :12, :13, :14)
         """
+
         cursor.execute(sql, (
             kreditor_id,
             details.get("Kunden-Nr.", ""),
@@ -137,15 +160,21 @@ def speichere_rechnung(kreditor_id, tarif_id, file_name, details, pwd):
             von_datum,
             bis_datum,
             file_name,
-            details.get("NettoRGbetrag", ""),
-            details.get("Rechnungsbetrag", ""),
-            details.get("USt-Betrag", ""),
-            details.get("Empfänger", "")
+            betrag_netto,
+            betrag_brutto,
+            ust_betrag,
+            details.get("Empfänger", details.get("Kundenname", ""))
         ))
+
         verbindung.commit()
-        cursor.close()
-        verbindung.close()
         print("✅ Rechnung erfolgreich in Oracle gespeichert!")
 
-    except oracledb.InterfaceError as e:
-        print(f"❌ Datenbankfehler: {e}")
+    except oracledb.Error as e:
+        print(f"❌ Fehler beim Speichern der Rechnung: {e}")
+
+    finally:
+        # Wird immer ausgeführt, egal ob ein Fehler aufgetreten ist oder nicht
+        if cursor:
+            cursor.close()
+        if verbindung:
+            verbindung.close()

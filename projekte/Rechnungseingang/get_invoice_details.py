@@ -61,14 +61,21 @@ def erkenne_rechnungsdetails(text_inhalt_pdf,aussteller):
                     details["Kunden-Nr."] = zeile.split(":")[-1].strip()
 
                 # 3. Rechnungsnummer
-                elif "Rechnungsnummer:" in zeile:
-                    details["Rechnungsnummer"] = zeile.split(":")[-1].strip()
+                elif "Rechnungsnummer" in zeile:
+                    details["Rechnungsnummer"] = zeile.split(" ")[-1].strip()
 
                 # 4. Gesamtbetrag (z. B. "Zu zahlender Gesamtbetrag             56,97 €")
                 elif "Zu zahlender Gesamtbetrag" in zeile:
                     teile = zeile.split()
                     # teile[-2] greift zielsicher auf '56,97' zu (vor dem '€')
                     details["Rechnungsbetrag"] = teile[-2]
+
+                # 5. Rechnungsdatum (z. B. "Datum 5. November 2026")
+                elif "Datum" in zeile:
+                    invoice_date = zeile.split("Datum")[-1].strip()
+                    # Neue Funktion in helpers.py erstellen. Sie soll aus 5. November 2026 -> 05.11.2026 machen.
+                    details["RG_Datum"] = invoice_date
+                print(details)
     return details
 
 # details["Empfänger"] = text_inhalt_pdf[9].strip()  # Erste Zeile = Empfänger
