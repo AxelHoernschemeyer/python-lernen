@@ -12,7 +12,8 @@ import pdf_utils as pdf
 import get_vendor
 import get_invoice_details as inv_details
 
-PWD = input("Bitte geben Sie das Kennwort für die Datenbank ein: ")
+#PWD = input("Bitte geben Sie das Kennwort für die Datenbank ein: ")
+#PWD = config.DB_PASSWORD  # Passwort aus der config.py-Datei
 
 # Pfade sauber als Path-Objekte anlegen
 BASE_DIR = Path("/Users/axelhoernschemeyer/Downloads/Oracle-Projekte/Mobilfunkvertragsauswertung")
@@ -30,7 +31,7 @@ for pdf_file in INBOX.glob("*.pdf"):
     pdf_text = pdf.lese_pdf_datei(filepath)
 
     # 2. Aussteller erkennen
-    aussteller = get_vendor.erkenne_aussteller(pdf_text, db.get_all_vendor(PWD))
+    aussteller = get_vendor.erkenne_aussteller(pdf_text, db.get_all_vendor())
 
     # Prüfen, ob ein Aussteller gefunden wurde
     if aussteller is None or aussteller == "Kreditor nicht gefunden":
@@ -38,20 +39,21 @@ for pdf_file in INBOX.glob("*.pdf"):
 
     # 3. Details auslesen
     details = inv_details.erkenne_rechnungsdetails(pdf_text, aussteller)
-
+    print(f"Details: {details}")
     # 4. IDs aus der Datenbank abrufen
     tarif = details.get("Tarif", "")
-    kreditor_id = db.get_vendor_id(aussteller, PWD)
-    tarif_id = db.get_tarif_id(tarif, PWD)
+    kreditor_id = db.get_vendor_id(aussteller)
+    tarif_id = db.get_tarif_id(tarif)
 
     # 4.1. Prüfen ob die Rechnung schon importiert wurde.
-    if db.rechnung_existiert(details.get("Rechnungsnummer"),aussteller,PWD):
-        print(f"Rechnung.-Nr. {details.get('Rechnungsnummer')} existiert bereits - wird übersprungen.")
+    if db.rechnung_existiert(details.get('Rechnungsnummer'), kreditor_id):
+        print(f"Rechnung.-Nr. {details.get('Rechnungsnummer',kreditor_id)} "
+              f"existiert bereits wird übersprungen.")
         shutil.move(pdf_file, ARCHIVE / filename)
         continue
 
     # 5. Ausgelesene Daten in die Datenbank speichern (NUR EINMAL)
-    db.speichere_rechnung(kreditor_id, tarif_id, filename, details, PWD)
+    db.speichere_rechnung(kreditor_id, tarif_id, filename, details)
 
     # 6. Verschieben der Datei in das Archivverzeichnis
     # shutil.move(pdf_file, ARCHIVE / filename)

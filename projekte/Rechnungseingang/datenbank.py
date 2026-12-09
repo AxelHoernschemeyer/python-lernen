@@ -8,12 +8,11 @@
 import config
 import oracledb
 
-def get_all_vendor(pwd):
+def get_all_vendor():
     """ Namen der Kreditoren auslesen und zurückgeben. """
-    db_password = pwd
     verbindung = oracledb.connect(
         user=config.DB_USER,
-        password=db_password,
+        password=config.DB_PASSWORD,
         dsn=config.DSN
         )
     cursor = verbindung.cursor()
@@ -28,12 +27,11 @@ def get_all_vendor(pwd):
     verbindung.close()
     return vendor
 
-def get_vendor_id(vendor_name, pwd):
+def get_vendor_id(vendor_name):
     """ ID des Kreditoren auslesen und zurückgeben. """
-    db_password = pwd
     verbindung = oracledb.connect(
         user=config.DB_USER,
-        password=db_password,
+        password=config.DB_PASSWORD,
         dsn=config.DSN
         )
     cursor = verbindung.cursor()
@@ -45,12 +43,11 @@ def get_vendor_id(vendor_name, pwd):
     verbindung.close()
     return vendor_id
 
-def get_tarif_id(tarif_name, pwd):
+def get_tarif_id(tarif_name):
     """ ID des Tarifs auslesen und zurückgeben. """
-    db_password = pwd
     verbindung = oracledb.connect(
         user=config.DB_USER,
-        password=db_password,
+        password=config.DB_PASSWORD,
         dsn=config.DSN
         )
     cursor = verbindung.cursor()
@@ -62,25 +59,36 @@ def get_tarif_id(tarif_name, pwd):
     verbindung.close()
     return tarif_id
 
-def rechnung_existiert(rg_nummer, kreditor_id, pwd):
+def rechnung_existiert(rg_nummer, kreditor_id):
     """Prüft ob die Rechnung mit Rechnungsnummer und Kreditor-ID schon existiert."""
     sql = "SELECT COUNT(*) FROM RECHNUNGS_KOPF WHERE RG_NUMMER = :1 AND KREDITOR_ID = :2"
+    print(f"Prüfe, ob Rechnung {rg_nummer} für Kreditor-ID {kreditor_id} bereits existiert...")
 
-    con = oracledb.connect(user=config.DB_USER, password=pwd, dsn=config.DSN)
-    cursor = con.cursor()
-    cursor.execute(sql, (rg_nummer,kreditor_id))
+    con = None
+    cursor = None
+    anzahl = 0
+    try:
+        con = oracledb.connect(user=config.DB_USER, password=config.DB_PASSWORD, dsn=config.DSN)
+        cursor = con.cursor()
+        cursor.execute(sql, (rg_nummer, kreditor_id))
 
-    # fetchone() [0] holt die reine Trefferanzahl (0 oder +1)
-    anzahl = cursor.fetchone() [0]
+        # fetchone() [0] holt die reine Trefferanzahl (0 oder +1)
+        anzahl = cursor.fetchone() [0]
 
-    cursor.close
-    con.close
+    except oracledb.Error as e:
+        print(f"Fehler beim Prüfen der Rechnung: {e}")
+
+    finally:
+        # Wird immer ausgeführt, egal ob ein Fehler aufgetreten ist oder nicht
+        if cursor:
+            cursor.close()
+        if con:
+            con.close()
 
     return anzahl > 0
 
-def speichere_rechnung(kreditor_id, tarif_id, file_name, details, pwd):
+def speichere_rechnung(kreditor_id, tarif_id, file_name, details):
     """ Rechnung in der Datenbank speichern."""
-    db_password = pwd
 
     # 1. Variablen vorab einstellen.
     verbindung = None
@@ -89,7 +97,7 @@ def speichere_rechnung(kreditor_id, tarif_id, file_name, details, pwd):
     try:
         verbindung = oracledb.connect(
             user=config.DB_USER,
-            password=db_password,
+            password=config.DB_PASSWORD,
             dsn=config.DSN
             )
         cursor = verbindung.cursor()
