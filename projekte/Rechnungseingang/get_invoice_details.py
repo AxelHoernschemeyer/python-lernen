@@ -52,13 +52,13 @@ def erkenne_rechnungsdetails(text_inhalt_pdf,aussteller):
                     monat_jahr = zeile.split("Ihre Rechnung für ")[1].strip()
                     von_datum, bis_datum = helpers.monat_jahr_zu_zeitraum(monat_jahr)
 
-                    details["Rechnungsdatum"] = von_datum  # Erster des Monats
+                    #details["Rechnungsdatum"] = von_datum  # Erster des Monats
                     details["VonDatum"] = von_datum
                     details["BisDatum"] = bis_datum
 
                 # 2. Kundennummer
-                elif "Kunden-Nummer:" in zeile or "Kundennummer:" in zeile:
-                    details["Kunden-Nr."] = zeile.split(":")[-1].strip()
+                elif "Kundennummer" in zeile or "Kundennummer:" in zeile:
+                    details["Kunden-Nr."] = zeile.split(" ")[-1].strip()
 
                 # 3. Rechnungsnummer
                 elif "Rechnungsnummer" in zeile:
@@ -73,9 +73,16 @@ def erkenne_rechnungsdetails(text_inhalt_pdf,aussteller):
                 # 5. Rechnungsdatum (z. B. "Datum 5. November 2026")
                 elif "Datum" in zeile:
                     invoice_date = zeile.split("Datum")[-1].strip()
-                    # Neue Funktion in helpers.py erstellen. Sie soll aus 5. November 2026 -> 05.11.2026 machen.
-                    details["RG_Datum"] = invoice_date
-                print(details)
-    return details
+                    details["Rechnungsdatum"] = helpers.datum_aus_text(invoice_date)
 
-# details["Empfänger"] = text_inhalt_pdf[9].strip()  # Erste Zeile = Empfänger
+                #6. Empfänger (z. B. "Herr Max Mustermann") ermitteln
+                elif "Herr" in zeile:
+                    # Springe in die nächste Zeile und nimm den Empfängertext
+                    details["Empfänger"] = text_inhalt_pdf[index + 1].strip()
+
+                #7. Ust.-Satz (z. B. "USt-Satz 19%")
+                elif "MwSt. (" in zeile:
+                    teile = zeile.split()
+                    details["USt-Satz"] = teile[-6].replace("%", ",0").strip()  # Entfernt das Prozentzeichen
+
+    return details

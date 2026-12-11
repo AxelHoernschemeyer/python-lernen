@@ -46,3 +46,15 @@ def monat_jahr_zu_zeitraum(monat_jahr_text):
         bis_datum = monat_jahr_zu_datum(monat_jahr_text, anzahl_tage)
         return von_datum, bis_datum
     return None
+
+def datum_aus_text(text):
+    """ Extrahiert das Datum aus einem Text, z.B. 'Datum: 5. November 2026' -> '05.11.2026' """
+    teile = text.strip().split() # -> ['5.', 'November', '2026'] <- eine Liste
+    if len(teile) >= 3:
+        tag = teile[0].rstrip('.').zfill(2)  # Entfernt den Punkt und füllt mit führender Null auf
+        monat_name = teile[1].capitalize()
+        monat_zahl = MONATE.get(monat_name, "01")
+        jahr = teile[2]
+        # print(f"Datum aus Text extrahiert: {tag}.{monat_zahl}.{jahr}")
+        return f"{tag}.{monat_zahl}.{jahr}"
+    return None
