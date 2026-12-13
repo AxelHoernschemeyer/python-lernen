@@ -65,7 +65,7 @@ def erkenne_rechnungsdetails(text_inhalt_pdf,aussteller):
                     details["Rechnungsnummer"] = zeile.split(" ")[-1].strip()
 
                 # 4. Gesamtbetrag (z. B. "Zu zahlender Gesamtbetrag             56,97 €")
-                elif "Zu zahlender Gesamtbetrag" in zeile:
+                elif "Rechnungsbetrag (netto," in zeile:
                     teile = zeile.split()
                     # teile[-2] greift zielsicher auf '56,97' zu (vor dem '€')
                     details["Rechnungsbetrag"] = teile[-2]
@@ -83,6 +83,12 @@ def erkenne_rechnungsdetails(text_inhalt_pdf,aussteller):
                 #7. Ust.-Satz (z. B. "USt-Satz 19%")
                 elif "MwSt. (" in zeile:
                     teile = zeile.split()
-                    details["USt-Satz"] = teile[-6].replace("%", ",0").strip()  # Entfernt das Prozentzeichen
+                    for idx, teil in enumerate(teile):
+                        #1. Ust-Steuer extrahieren (z. B. "19%")
+                        if "%" in teil:
+                            details["USt-Satz"] = teil.replace("(" ,"").replace(")", "").replace("%", "").strip()
+                        #2. Ust-Betrag extrahieren (Element direkt nach dem "=")
+                        if "=" in teil and idx + 1 < len(teile):
+                            details["USt-Betrag"] = teile[idx + 1].replace(",", ".").strip()
 
     return details

@@ -39,7 +39,7 @@ for pdf_file in INBOX.glob("*.pdf"):
 
     # 3. Details auslesen
     details = inv_details.erkenne_rechnungsdetails(pdf_text, aussteller)
-    print(f"Details: {details}")
+    #print(f"Details: {details}")
     # 4. IDs aus der Datenbank abrufen
     tarif = details.get("Tarif", "")
     kreditor_id = db.get_vendor_id(aussteller)
@@ -47,8 +47,8 @@ for pdf_file in INBOX.glob("*.pdf"):
 
     # 4.1. Prüfen ob die Rechnung schon importiert wurde.
     if db.rechnung_existiert(details.get('Rechnungsnummer'), kreditor_id):
-        print(f"Rechnung.-Nr. {details.get('Rechnungsnummer',kreditor_id)} "
-              f"existiert bereits wird übersprungen.")
+        #print(f"Rechnung.-Nr. {details.get('Rechnungsnummer',kreditor_id)} "
+        #      f"existiert bereits wird übersprungen.")
         shutil.move(pdf_file, ARCHIVE / filename)
         continue
 
