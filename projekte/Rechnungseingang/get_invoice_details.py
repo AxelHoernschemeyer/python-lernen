@@ -91,4 +91,10 @@ def erkenne_rechnungsdetails(text_inhalt_pdf,aussteller):
                         if "=" in teil and idx + 1 < len(teile):
                             details["USt-Betrag"] = teile[idx + 1].replace(",", ".").strip()
 
+                #8. Tarif (z. B. "Paket Internet/Phone")
+                # aktuell wird 1 1 Paket Internet/Phone erkannt. Das passt aber nicht zum Tarif in der Tabelle.
+                elif "Vodafone CableMax 1000" in zeile:
+                    details["Tarif"] = "Vodafone CableMax 1000"
+                    print(f"Tarif extrahiert: {details['Tarif']}")
+
     return details
