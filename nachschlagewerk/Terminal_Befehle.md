@@ -1,7 +1,7 @@
 # 🖥️ Terminal & CLI Nachschlagewerk
 
-> **Spickzettel für nützliche Terminal-Befehle (macOS & Python-Umgebung)**  
-> *Ziel:* Schnelle Referenz für Paketinstallationen, Skriptausführungen und Terminal-Navigation.
+> **Spickzettel für nützliche Terminal-Befehle (macOS, Docker & Python-Umgebung)**  
+> *Ziel:* Schnelle Referenz für Paketinstallationen, Skriptausführungen, Docker-Befehle und Terminal-Navigation.
 
 ---
 
@@ -9,7 +9,8 @@
 
 - [1. Python-Paketverwaltung (`pip`)](#1-python-paketverwaltung-pip)
 - [2. Python-Skripte ausführen](#2-python-skripte-ausführen)
-- [3. Grundlegende Navigation im macOS Terminal](#3-grundlegende-navigation-im-macos-terminal)
+- [3. Docker & Datenbank-Container verwalten](#3-docker--datenbank-container-verwalten)
+- [4. Grundlegende Navigation im macOS Terminal](#4-grundlegende-navigation-im-macos-terminal)
 
 ---
 
@@ -35,7 +36,17 @@
 
 ---
 
-## 3. Grundlegende Navigation im macOS Terminal
+## 3. Docker & Datenbank-Container verwalten
+
+| Befehl | Beschreibung | Beispiel |
+| :--- | :--- | :--- |
+| `docker ps` | Zeigt alle laufenden Container an | `docker ps` |
+| `docker restart <container>` | Startet einen Datenbank-Container neu (z. B. zum Zurücksetzen von DB-Sitzungen) | `docker restart oracle-db` |
+| `docker logs <container>` | Zeigt die System-Logs des Containers an | `docker logs oracle-db` |
+
+---
+
+## 4. Grundlegende Navigation im macOS Terminal
 
 | Befehl | Bedeutung / Funktion |
 | :--- | :--- |
