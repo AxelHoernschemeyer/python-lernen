@@ -7,8 +7,8 @@
 
 ## 📌 Schnellzugriff & Dokumentation
 
-- 📖 **[Lernjournal](lernjournal/LERNJOURNAL.md)** – Chronologische Dokumentation aller Lektionen (01–32), Übungen und Prüfungen.
-- 📚 **[Nachschlagewerk](nachschlagewerk/PYTHON_NACHSCHLAGEWERK.md)** – Kompakte Syntax-Übersicht, Code-Beispiele, `helpers.py`, `datenbank.py`, `pypdf`-Verarbeitung und Merksätze.
+- 📖 **[Lernjournal](lernjournal/Lernjournal.md)** – Chronologische Dokumentation aller Lektionen (01–32), Übungen und Prüfungen.
+- 📚 **[Nachschlagewerk](nachschlagewerk/python_nachschlagewerk.md)** – Kompakte Syntax-Übersicht, Code-Beispiele, `helpers.py`, `datenbank.py`, `pypdf`-Verarbeitung und Merksätze.
 
 ---
 
