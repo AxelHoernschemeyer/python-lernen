@@ -58,3 +58,36 @@ def datum_aus_text(text):
         # print(f"Datum aus Text extrahiert: {tag}.{monat_zahl}.{jahr}")
         return f"{tag}.{monat_zahl}.{jahr}"
     return None
+
+# Umrechnung von Zeit.
+def zeit_zu_sekunden(zeit_str):
+    """ Wandelt eine Zeitangabe im Format 'HH:MM' oder 'HH:MM:SS' in reine Sekunden um. 
+    Beispiel: "00:11:24" -> 684 Sekunden """
+    if not zeit_str or not isinstance(zeit_str, str):
+        return 0
+
+    try:
+        # Säubern und an den Doppelpunkt aufspalten
+        teil = zeit_str.strip().split(':')
+
+        if len(teil) == 3:
+            # Format HH:MM:SS (Stunden * 3600 + Minuten *60 + Sekunden)
+            stunden = int(teil[0])
+            minuten = int(teil[1])
+            sekunden = int(teil[2])
+            return stunden * 3600 + minuten * 60 + sekunden
+
+        elif len(teil) == 2:
+            # Format MM:SS (Minuten *60 + Sekunden)
+            minuten = int(teil[0])
+            sekunden = int(teil[1])
+            return minuten * 60 + sekunden
+
+        elif len(teil) == 1:
+            # Nur Sekunden
+            return int(teil[0])
+
+    except ValueError:
+        # Falls unerwarteter Text übergeben wird.
+        return 0
+    return 0
